@@ -1,53 +1,102 @@
-import java.util.Deque;
-import java.util.ArrayDeque;
 import java.util.Scanner;
 public class Main {
 
-    public class UseCase7 {
+    class Node {
+        char data;
+        Node next;
 
-        // Method to check palindrome using Deque
-        public static boolean isPalindrome(String input) {
+        Node(char data) {
+            this.data = data;
+            this.next = null;
+        }
+    }
 
-            // Convert to lowercase and remove spaces
-            input = input.replaceAll("\\s+", "").toLowerCase();
+    public class UseCase8 {
 
-            Deque<Character> deque = new ArrayDeque<>();
+        // Convert string to linked list
+        public static Node createLinkedList(String str) {
+            Node head = null;
+            Node tail = null;
 
-            // Insert characters into deque
-            for (char ch : input.toCharArray()) {
-                deque.addLast(ch);
+            for (int i = 0; i < str.length(); i++) {
+                Node newNode = new Node(str.charAt(i));
+
+                if (head == null) {
+                    head = newNode;
+                    tail = newNode;
+                } else {
+                    tail.next = newNode;
+                    tail = newNode;
+                }
+            }
+            return head;
+        }
+
+        // Reverse linked list
+        public static Node reverse(Node head) {
+            Node prev = null;
+            Node current = head;
+            Node next = null;
+
+            while (current != null) {
+                next = current.next;
+                current.next = prev;
+                prev = current;
+                current = next;
+            }
+            return prev;
+        }
+
+        // Check palindrome using linked list
+        public static boolean isPalindrome(Node head) {
+            if (head == null || head.next == null) {
+                return true;
             }
 
-            // Compare front and rear
-            while (deque.size() > 1) {
-                char front = deque.removeFirst();
-                char rear = deque.removeLast();
+            Node slow = head;
+            Node fast = head;
 
-                if (front != rear) {
+            // Find middle using fast & slow pointer
+            while (fast != null && fast.next != null) {
+                slow = slow.next;
+                fast = fast.next.next;
+            }
+
+            // Reverse second half
+            Node secondHalf = reverse(slow);
+            Node firstHalf = head;
+
+            // Compare halves
+            while (secondHalf != null) {
+                if (firstHalf.data != secondHalf.data) {
                     return false;
                 }
+                firstHalf = firstHalf.next;
+                secondHalf = secondHalf.next;
             }
 
             return true;
         }
 
         public static void main(String[] args) {
-
             Scanner scanner = new Scanner(System.in);
 
-            System.out.println("===== UC7: Deque-Based Palindrome Checker =====");
             System.out.print("Enter a string: ");
             String input = scanner.nextLine();
 
-            if (isPalindrome(input)) {
-                System.out.println("Result: The given string is a Palindrome.");
+            // Optional: remove spaces and make lowercase
+            input = input.replaceAll("\\s+", "").toLowerCase();
+
+            Node head = createLinkedList(input);
+
+            if (isPalindrome(head)) {
+                System.out.println("The given string is a Palindrome.");
             } else {
-                System.out.println("Result: The given string is NOT a Palindrome.");
+                System.out.println("The given string is NOT a Palindrome.");
             }
 
             scanner.close();
         }
     }
 }
-
 
